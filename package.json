@@ -1,0 +1,24 @@
+{
+  "name": "osint-aggregator",
+  "version": "1.0.0",
+  "description": "OSINT domain aggregator: Shodan, VirusTotal, crt.sh, WHOIS -> JSON/Markdown reports",
+  "main": "dist/index.js",
+  "bin": {
+    "osint-aggregator": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.3"
+  }
+}

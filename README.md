@@ -13,19 +13,17 @@
 з публічними API та не виконує сканування/атак — всі дані беруться з
 сервісів, які самі агрегують публічну інформацію.
 
-## Встановлення
+## Встановлення 
 
 ```bash
 npm install
-cp .env.example .env
-# впишіть свої ключі в .env
 npm run build
 ```
 
 ## Використання
 
 ```bash
-# повний звіт (JSON + Markdown) у ./reports
+# повний звіт 
 node dist/index.js example.com
 
 # тільки Markdown
