@@ -31,42 +31,93 @@ export function toMarkdown(report: DomainReport): string {
 
   // crt.sh
   lines.push("## Certificate Transparency (crt.sh)");
-  if (report.crtsh.error) {
+  if (!report.crtsh.queried) {
+    lines.push(`- Not queried: ${report.crtsh.error ?? "Skipped"}`);
+  } else if (report.crtsh.error) {
     lines.push(`- Error: ${report.crtsh.error}`);
   } else {
+    if (report.crtsh.source) lines.push(`- Source: ${report.crtsh.source}`);
+    if (report.crtsh.warning) lines.push(`- Note: ${report.crtsh.warning}`);
     lines.push(`- Certificates found: ${report.crtsh.certificates.length}`);
     lines.push(`- Unique subdomains discovered: ${report.crtsh.subdomains.length}`);
-    if (report.crtsh.subdomains.length > 0) {
+    if (report.crtsh.hostnameDetails.length > 0) {
       lines.push("");
-      lines.push("| Subdomain |");
-      lines.push("|---|");
-      for (const sub of report.crtsh.subdomains.slice(0, 200)) {
-        lines.push(`| ${sub} |`);
+      lines.push("| Hostname | Certificates | Latest certificate issued |");
+      lines.push("|---|---:|---|");
+      for (const host of report.crtsh.hostnameDetails.slice(0, 200)) {
+        lines.push(
+          `| ${host.hostname} | ${host.certificateCount} | ${host.latestIssuedAt ?? "n/a"} |`
+        );
       }
       if (report.crtsh.subdomains.length > 200) {
-        lines.push(`| ...and ${report.crtsh.subdomains.length - 200} more (see JSON) |`);
+        lines.push(
+          `| ...and ${report.crtsh.subdomains.length - 200} more (see JSON) | | |`
+        );
       }
     }
   }
   lines.push("");
 
-  // Shodan
-  lines.push("## Shodan - Exposed Hosts/Services");
-  if (!report.shodan.queried) {
-    lines.push(`- Not queried: ${report.shodan.error}`);
-  } else if (report.shodan.error) {
-    lines.push(`- Error: ${report.shodan.error}`);
+  // DNS SRV
+  lines.push("## DNS SRV records");
+  if (!report.srv.queried) {
+    lines.push(`- Not queried: ${report.srv.error ?? "Skipped"}`);
+  } else if (report.srv.error) {
+    lines.push(`- Lookup warning: ${report.srv.error}`);
+  }
+  if (report.srv.records.length > 0) {
+    lines.push("");
+    lines.push("| Service | Target | Port | Priority | Weight |");
+    lines.push("|---|---|---:|---:|---:|");
+    for (const record of report.srv.records) {
+      lines.push(
+        `| ${record.service} | ${record.target} | ${record.port} | ${record.priority} | ${record.weight} |`
+      );
+    }
+  } else if (report.srv.queried && !report.srv.error) {
+    lines.push("- No records found for the checked common services.");
+  }
+  lines.push("");
+
+  // Passive DNS
+  lines.push("## Passive DNS");
+  if (!report.passiveDns.queried) {
+    lines.push(`- Not queried: ${report.passiveDns.error ?? "Skipped"}`);
   } else {
-    lines.push(`- Total matches reported by Shodan: ${report.shodan.totalResults ?? 0}`);
-    if (report.shodan.hosts.length > 0) {
-      lines.push("");
-      lines.push("| IP | Port | Org | Product | Vulns |");
-      lines.push("|---|---|---|---|---|");
-      for (const h of report.shodan.hosts) {
+    if (report.passiveDns.error) {
+      lines.push(`- Result: ${report.passiveDns.error}`);
+    }
+    lines.push(
+      `- Filtered/duplicate records removed: ${report.passiveDns.filteredRecordCount}`
+    );
+    for (const provider of report.passiveDns.providers) {
+      if (!provider.queried) {
+        lines.push(`- ${provider.name}: not queried (${provider.note ?? "not configured"})`);
+      } else if (provider.error) {
+        lines.push(`- ${provider.name}: error — ${provider.error}`);
+      } else {
         lines.push(
-          `| ${h.ip_str} | ${h.port} | ${h.org ?? "n/a"} | ${h.product ?? "n/a"} | ${
-            (h.vulns ?? []).join(", ") || "-"
-          } |`
+          `- ${provider.name}: ${provider.recordCount} records; ${provider.filteredRecordCount} filtered/duplicate`
+        );
+        if (provider.note) lines.push(`  - ${provider.note}`);
+      }
+    }
+    if (report.passiveDns.records.length > 0) {
+      lines.push("");
+      lines.push("| Hostname | Type | Value | First seen | Last seen / queried | Count | Source |");
+      lines.push("|---|---|---|---|---|---:|---|");
+      for (const record of report.passiveDns.records.slice(0, 200)) {
+        lines.push(
+          `| ${record.hostname} | ${record.recordType} | ${record.value} | ${
+            record.firstSeen ?? "n/a"
+          } | ${record.lastSeen ?? record.observedAt ?? "n/a"} | ${
+            record.count ?? "n/a"
+          } | ${record.source.join(", ")} |`
+        );
+      }
+      if (report.passiveDns.records.length > 200) {
+        lines.push(
+          `| ...and ${report.passiveDns.records.length - 200} more (see JSON) | | | | | | |`
         );
       }
     }

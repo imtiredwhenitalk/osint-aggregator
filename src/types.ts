@@ -1,21 +1,29 @@
-export interface ShodanHost {
-  ip_str: string;
-  port: number;
-  org?: string;
-  os?: string | null;
-  hostnames?: string[];
-  product?: string;
-  version?: string;
-  transport?: string;
-  timestamp?: string;
-  vulns?: string[];
+export interface PassiveDnsRecord {
+  hostname: string;
+  recordType: string;
+  value: string;
+  firstSeen?: string;
+  lastSeen?: string;
+  observedAt?: string;
+  count?: number;
+  source: string[];
 }
 
-export interface ShodanResult {
+export interface PassiveDnsProviderStatus {
+  name: string;
   queried: boolean;
   error?: string;
-  totalResults?: number;
-  hosts: ShodanHost[];
+  recordCount: number;
+  filteredRecordCount: number;
+  note?: string;
+}
+
+export interface PassiveDnsResult {
+  queried: boolean;
+  error?: string;
+  records: PassiveDnsRecord[];
+  filteredRecordCount: number;
+  providers: PassiveDnsProviderStatus[];
 }
 
 export interface VirusTotalResult {
@@ -34,7 +42,7 @@ export interface VirusTotalResult {
 }
 
 export interface CrtShCertificate {
-  id: number;
+  id: number | string;
   nameValue: string;
   issuerName: string;
   notBefore: string;
@@ -44,8 +52,31 @@ export interface CrtShCertificate {
 export interface CrtShResult {
   queried: boolean;
   error?: string;
+  source?: string;
+  warning?: string;
   certificates: CrtShCertificate[];
   subdomains: string[];
+  hostnameDetails: CrtShHostname[];
+}
+
+export interface CrtShHostname {
+  hostname: string;
+  certificateCount: number;
+  latestIssuedAt?: string;
+}
+
+export interface SrvRecord {
+  service: string;
+  target: string;
+  port: number;
+  priority: number;
+  weight: number;
+}
+
+export interface SrvResult {
+  queried: boolean;
+  error?: string;
+  records: SrvRecord[];
 }
 
 export interface WhoisResult {
@@ -62,15 +93,16 @@ export interface WhoisResult {
 export interface DomainReport {
   domain: string;
   generatedAt: string;
-  shodan: ShodanResult;
+  passiveDns: PassiveDnsResult;
   virustotal: VirusTotalResult;
   crtsh: CrtShResult;
+  srv: SrvResult;
   whois: WhoisResult;
 }
 
 export interface AggregatorConfig {
   domain: string;
-  shodanApiKey?: string;
+  otxApiKey?: string;
   virustotalApiKey?: string;
   whoisApiKey?: string; // optional, e.g. whoisjson.com / whoxy provider
   timeoutMs: number;

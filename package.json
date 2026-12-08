@@ -1,7 +1,7 @@
 {
   "name": "osint-aggregator",
   "version": "1.0.0",
-  "description": "OSINT domain aggregator: Shodan, VirusTotal, crt.sh, WHOIS -> JSON/Markdown reports",
+  "description": "OSINT domain aggregator: Passive DNS, VirusTotal, crt.sh, RDAP -> HTML/JSON/Markdown reports",
   "main": "dist/index.js",
   "bin": {
     "osint-aggregator": "dist/index.js"
